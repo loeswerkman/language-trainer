@@ -1567,3 +1567,171 @@
   complexity: 2
   usefulness: 4
   notes: "Обувь is footwear in general (singular, feminine). Туфли are (dress) shoes, ботинки are sturdy shoes or ankle boots."
+
+- word: "the Netherlands"
+  wordAlternatives: ["Netherlands", "Holland"]
+  translation: "Нидерланды"
+  translationAlternatives: ["Голландия"]
+  category: "noun"
+  tags: ["countries", "places"]
+  complexity: 3
+  usefulness: 4
+  notes: "Нидерланды is plural: в Нидерландах. Голландия is the everyday name."
+
+- word: "Dutch"
+  translation: "нидерландский"
+  translationAlternatives: ["голландский"]
+  category: "adjective"
+  tags: ["countries", "descriptions"]
+  complexity: 3
+  usefulness: 4
+  notes: "Nationality adjectives are written in lowercase in Russian. Голландский is the everyday word, нидерландский the official one."
+
+- word: "Russia"
+  translation: "Россия"
+  category: "noun"
+  tags: ["countries", "places"]
+  complexity: 1
+  usefulness: 5
+
+- word: "Russian"
+  translation: "русский"
+  translationAlternatives: ["российский"]
+  category: "adjective"
+  tags: ["countries", "descriptions"]
+  complexity: 2
+  usefulness: 5
+  notes: "Русский is about the language, culture and people; российский is about the Russian state, e.g. российский паспорт."
+
+- word: "Germany"
+  translation: "Германия"
+  category: "noun"
+  tags: ["countries", "places"]
+  complexity: 1
+  usefulness: 4
+
+- word: "German"
+  translation: "немецкий"
+  category: "adjective"
+  tags: ["countries", "descriptions"]
+  complexity: 2
+  usefulness: 4
+  notes: "Not built from Германия: it comes from немец (a German), originally someone who is немой (mute), i.e. cannot speak Russian."
+
+- word: "Belgium"
+  translation: "Бельгия"
+  category: "noun"
+  tags: ["countries", "places"]
+  complexity: 1
+  usefulness: 3
+
+- word: "Belgian"
+  translation: "бельгийский"
+  category: "adjective"
+  tags: ["countries", "descriptions"]
+  complexity: 2
+  usefulness: 3
+
+- word: "France"
+  translation: "Франция"
+  category: "noun"
+  tags: ["countries", "places"]
+  complexity: 1
+  usefulness: 4
+
+- word: "French"
+  translation: "французский"
+  category: "adjective"
+  tags: ["countries", "descriptions"]
+  complexity: 2
+  usefulness: 4
+
+- word: "Italy"
+  translation: "Италия"
+  category: "noun"
+  tags: ["countries", "places"]
+  complexity: 1
+  usefulness: 4
+
+- word: "Italian"
+  translation: "итальянский"
+  category: "adjective"
+  tags: ["countries", "descriptions"]
+  complexity: 2
+  usefulness: 4
+
+- word: "Spain"
+  translation: "Испания"
+  category: "noun"
+  tags: ["countries", "places"]
+  complexity: 1
+  usefulness: 4
+
+- word: "Spanish"
+  translation: "испанский"
+  category: "adjective"
+  tags: ["countries", "descriptions"]
+  complexity: 2
+  usefulness: 4
+
+- word: "China"
+  translation: "Китай"
+  category: "noun"
+  tags: ["countries", "places"]
+  complexity: 1
+  usefulness: 4
+
+- word: "Chinese"
+  translation: "китайский"
+  category: "adjective"
+  tags: ["countries", "descriptions"]
+  complexity: 2
+  usefulness: 4
+
+- word: "Ukraine"
+  translation: "Украина"
+  category: "noun"
+  tags: ["countries", "places"]
+  complexity: 1
+  usefulness: 4
+  notes: "Stressed on the и: Украи́на."
+
+- word: "Ukrainian"
+  translation: "украинский"
+  category: "adjective"
+  tags: ["countries", "descriptions"]
+  complexity: 2
+  usefulness: 4
+
+- word: "the United States"
+  wordAlternatives: ["United States", "the USA", "USA", "the US", "US", "America"]
+  translation: "США"
+  translationAlternatives: ["Соединённые Штаты Америки", "Соединенные Штаты Америки", "Соединённые Штаты", "Соединенные Штаты", "Америка"]
+  category: "noun"
+  tags: ["countries", "places"]
+  complexity: 2
+  usefulness: 4
+  notes: "США (Соединённые Штаты Америки) is read as сэ-шэ-а and is plural: в США. Russian often writes е instead of ё."
+
+- word: "American"
+  translation: "американский"
+  category: "adjective"
+  tags: ["countries", "descriptions"]
+  complexity: 2
+  usefulness: 4
+
+- word: "language"
+  translation: "язык"
+  category: "noun"
+  tags: ["communication", "countries"]
+  complexity: 1
+  usefulness: 5
+  notes: "Язык also means tongue. Languages are named with an adjective: русский язык, немецкий язык. The adjective alone is often enough: Я учу русский."
+
+- word: "English"
+  translation: "английский"
+  category: "adjective"
+  tags: ["countries", "descriptions"]
+  complexity: 2
+  usefulness: 5
+  notes: "Английский язык is the English language. From Англия (England)."
