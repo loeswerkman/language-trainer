@@ -202,7 +202,16 @@
   usefulness: 5
   notes: "Во is used before some consonant clusters, e.g. во Франции."
 
+- word: "zero"
+  wordAlternatives: ["0"]
+  translation: "ноль"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 1
+  usefulness: 4
+
 - word: "one"
+  wordAlternatives: ["1"]
   translation: "один"
   category: "numeral"
   tags:
@@ -211,6 +220,7 @@
   usefulness: 4
 
 - word: "two"
+  wordAlternatives: ["2"]
   translation: "два"
   category: "numeral"
   tags: ["numbers"]
@@ -218,6 +228,7 @@
   usefulness: 4
 
 - word: "three"
+  wordAlternatives: ["3"]
   translation: "три"
   category: "numeral"
   tags: ["numbers"]
@@ -225,6 +236,7 @@
   usefulness: 4
 
 - word: "four"
+  wordAlternatives: ["4"]
   translation: "четыре"
   category: "numeral"
   tags: ["numbers"]
@@ -232,6 +244,7 @@
   usefulness: 4
 
 - word: "five"
+  wordAlternatives: ["5"]
   translation: "пять"
   category: "numeral"
   tags: ["numbers"]
@@ -239,6 +252,7 @@
   usefulness: 4
 
 - word: "six"
+  wordAlternatives: ["6"]
   translation: "шесть"
   category: "numeral"
   tags: ["numbers"]
@@ -246,6 +260,7 @@
   usefulness: 4
 
 - word: "seven"
+  wordAlternatives: ["7"]
   translation: "семь"
   category: "numeral"
   tags: ["numbers"]
@@ -253,6 +268,7 @@
   usefulness: 4
 
 - word: "eight"
+  wordAlternatives: ["8"]
   translation: "восемь"
   category: "numeral"
   tags: ["numbers"]
@@ -260,6 +276,7 @@
   usefulness: 4
 
 - word: "nine"
+  wordAlternatives: ["9"]
   translation: "девять"
   category: "numeral"
   tags: ["numbers"]
@@ -267,7 +284,168 @@
   usefulness: 4
 
 - word: "ten"
+  wordAlternatives: ["10"]
   translation: "десять"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 1
+  usefulness: 4
+
+- word: "eleven"
+  wordAlternatives: ["11"]
+  translation: "одиннадцать"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 2
+  usefulness: 4
+  notes: "Teens are a unit + -надцать: один + надцать, written with double н."
+
+- word: "twelve"
+  wordAlternatives: ["12"]
+  translation: "двенадцать"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 2
+  usefulness: 4
+  notes: "Built on две (not два): две + надцать."
+
+- word: "thirteen"
+  wordAlternatives: ["13"]
+  translation: "тринадцать"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 2
+  usefulness: 4
+
+- word: "fourteen"
+  wordAlternatives: ["14"]
+  translation: "четырнадцать"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 2
+  usefulness: 4
+  notes: "The final е of четыре is dropped: четыр + надцать."
+
+- word: "fifteen"
+  wordAlternatives: ["15"]
+  translation: "пятнадцать"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 2
+  usefulness: 4
+  notes: "The ь of пять is dropped before -надцать."
+
+- word: "sixteen"
+  wordAlternatives: ["16"]
+  translation: "шестнадцать"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 2
+  usefulness: 4
+  notes: "The ь of шесть is dropped before -надцать."
+
+- word: "seventeen"
+  wordAlternatives: ["17"]
+  translation: "семнадцать"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 2
+  usefulness: 4
+  notes: "The ь of семь is dropped before -надцать."
+
+- word: "eighteen"
+  wordAlternatives: ["18"]
+  translation: "восемнадцать"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 2
+  usefulness: 4
+  notes: "The ь of восемь is dropped before -надцать."
+
+- word: "nineteen"
+  wordAlternatives: ["19"]
+  translation: "девятнадцать"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 2
+  usefulness: 4
+  notes: "The ь of девять is dropped before -надцать."
+
+- word: "twenty"
+  wordAlternatives: ["20"]
+  translation: "двадцать"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 2
+  usefulness: 4
+  notes: "Два + дцать (a shortened десять)."
+
+- word: "thirty"
+  wordAlternatives: ["30"]
+  translation: "тридцать"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 2
+  usefulness: 4
+  notes: "Три + дцать, like двадцать."
+
+- word: "forty"
+  wordAlternatives: ["40"]
+  translation: "сорок"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 3
+  usefulness: 4
+  notes: "Irregular: not built from четыре."
+
+- word: "fifty"
+  wordAlternatives: ["50"]
+  translation: "пятьдесят"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 3
+  usefulness: 4
+  notes: "Пять + десят, keeping the ь in the middle. Stressed at the end: пятьдеся́т."
+
+- word: "sixty"
+  wordAlternatives: ["60"]
+  translation: "шестьдесят"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 3
+  usefulness: 4
+  notes: "Шесть + десят, keeping the ь in the middle. Stressed at the end: шестьдеся́т."
+
+- word: "seventy"
+  wordAlternatives: ["70"]
+  translation: "семьдесят"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 3
+  usefulness: 4
+  notes: "Семь + десят, keeping the ь in the middle. Stressed at the start: се́мьдесят."
+
+- word: "eighty"
+  wordAlternatives: ["80"]
+  translation: "восемьдесят"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 3
+  usefulness: 4
+  notes: "Восемь + десят, keeping the ь in the middle. Stressed at the start: во́семьдесят."
+
+- word: "ninety"
+  wordAlternatives: ["90"]
+  translation: "девяносто"
+  category: "numeral"
+  tags: ["numbers"]
+  complexity: 3
+  usefulness: 4
+  notes: "Irregular: not built from девять + десят."
+
+- word: "one hundred"
+  wordAlternatives: ["100", "hundred", "a hundred"]
+  translation: "сто"
   category: "numeral"
   tags: ["numbers"]
   complexity: 1
