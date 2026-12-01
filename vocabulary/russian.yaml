@@ -3,7 +3,8 @@
 #
 # Fields:
 #   word                     Main English word (required)
-#   wordAlternatives         Other accepted English answers (optional, defaults to [])
+#   wordAlternatives         Other accepted English answers (optional, defaults to []).
+#                            Include both UK and US spellings, e.g. "neighbourhood" and "neighborhood".
 #   translation              Main Russian translation (required)
 #   translationAlternatives  Other accepted Russian answers (optional, defaults to [])
 #   category                 noun | verb | adjective | adverb | pronoun | preposition |
@@ -1735,3 +1736,419 @@
   complexity: 2
   usefulness: 5
   notes: "Английский язык is the English language. From Англия (England)."
+
+- word: "already"
+  translation: "уже"
+  category: "adverb"
+  tags: ["time", "basics"]
+  complexity: 1
+  usefulness: 5
+
+- word: "also"
+  wordAlternatives: ["too", "as well"]
+  translation: "тоже"
+  translationAlternatives: ["также"]
+  category: "adverb"
+  tags: ["basics"]
+  complexity: 2
+  usefulness: 5
+  notes: "Тоже is mostly used for the same thing applying to someone else: я тоже (me too). Также adds information: он также говорит по-русски."
+
+- word: "too (excessively)"
+  wordAlternatives: ["too", "too much", "overly", "excessively"]
+  translation: "слишком"
+  category: "adverb"
+  tags: ["quantity", "descriptions"]
+  complexity: 2
+  usefulness: 4
+  notes: "Слишком много: too much. Not to be confused with тоже (also, too)."
+
+- word: "usually"
+  wordAlternatives: ["normally"]
+  translation: "обычно"
+  category: "adverb"
+  tags: ["time"]
+  complexity: 2
+  usefulness: 5
+
+- word: "always"
+  translation: "всегда"
+  category: "adverb"
+  tags: ["time", "basics"]
+  complexity: 2
+  usefulness: 5
+
+- word: "often"
+  wordAlternatives: ["frequently"]
+  translation: "часто"
+  category: "adverb"
+  tags: ["time"]
+  complexity: 1
+  usefulness: 5
+
+- word: "fast"
+  wordAlternatives: ["quickly", "quick"]
+  translation: "быстро"
+  translationAlternatives: ["быстрый"]
+  category: "adverb"
+  tags: ["descriptions"]
+  complexity: 1
+  usefulness: 4
+  notes: "Быстро is the adverb (он бегает быстро); the adjective is быстрый (быстрая машина)."
+
+- word: "everywhere"
+  translation: "везде"
+  translationAlternatives: ["всюду"]
+  category: "adverb"
+  tags: ["location"]
+  complexity: 2
+  usefulness: 4
+
+- word: "somewhere"
+  translation: "где-то"
+  translationAlternatives: ["где-нибудь", "куда-то", "куда-нибудь"]
+  category: "adverb"
+  tags: ["location"]
+  complexity: 3
+  usefulness: 4
+  notes: "Где-то is somewhere (location); куда-то is (to) somewhere (direction). The -нибудь forms mean anywhere or somewhere at all, e.g. in questions."
+
+- word: "nowhere"
+  translation: "нигде"
+  translationAlternatives: ["никуда"]
+  category: "adverb"
+  tags: ["location"]
+  complexity: 3
+  usefulness: 3
+  notes: "Нигде is about location, никуда about direction. Both need a negated verb: я нигде не был (I have been nowhere)."
+
+- word: "home"
+  wordAlternatives: ["at home"]
+  translation: "дома"
+  translationAlternatives: ["домой"]
+  category: "adverb"
+  tags: ["home", "location"]
+  complexity: 2
+  usefulness: 5
+  notes: "Дома: at home (я дома). Домой: (going) home (я иду домой). The house or building itself is дом."
+
+- word: "boring"
+  wordAlternatives: ["bored"]
+  translation: "скучно"
+  translationAlternatives: ["скучный"]
+  category: "adverb"
+  tags: ["descriptions", "feelings"]
+  complexity: 2
+  usefulness: 4
+  notes: "Used with the dative for how someone feels: мне скучно (I am bored). It is also \"it's boring\": это скучно. The adjective is скучный."
+
+- word: "interesting"
+  translation: "интересно"
+  translationAlternatives: ["интересный"]
+  category: "adverb"
+  tags: ["descriptions", "feelings"]
+  complexity: 2
+  usefulness: 5
+  notes: "Это интересно: that is interesting. Мне интересно: I find it interesting. The adjective is интересный (интересная книга)."
+
+- word: "joyful"
+  wordAlternatives: ["fun", "cheerful", "merry"]
+  translation: "весело"
+  translationAlternatives: ["весёлый", "веселый"]
+  category: "adverb"
+  tags: ["descriptions", "feelings"]
+  complexity: 2
+  usefulness: 4
+  notes: "Мне весело: I am having fun. Было весело: it was fun. The adjective is весёлый (often written веселый)."
+
+- word: "pleasant"
+  wordAlternatives: ["nice"]
+  translation: "приятно"
+  translationAlternatives: ["приятный"]
+  category: "adverb"
+  tags: ["descriptions", "feelings"]
+  complexity: 2
+  usefulness: 4
+  notes: "Очень приятно: nice to meet you. The adjective is приятный."
+
+- word: "warm"
+  translation: "тепло"
+  translationAlternatives: ["тёплый", "теплый"]
+  category: "adverb"
+  tags: ["descriptions", "weather"]
+  complexity: 2
+  usefulness: 4
+  notes: "На улице тепло: it is warm outside. Мне тепло: I am warm. The adjective is тёплый (often written теплый)."
+
+- word: "cold"
+  translation: "холодно"
+  translationAlternatives: ["холодный"]
+  category: "adverb"
+  tags: ["descriptions", "weather"]
+  complexity: 2
+  usefulness: 5
+  notes: "Сегодня холодно: it is cold today. Мне холодно: I am cold. The adjective is холодный."
+
+- word: "hot"
+  translation: "жарко"
+  translationAlternatives: ["жаркий", "горячий"]
+  category: "adverb"
+  tags: ["descriptions", "weather"]
+  complexity: 2
+  usefulness: 4
+  notes: "Жарко is about the weather or how you feel: мне жарко (I am hot). Hot food or objects are горячий: горячий чай."
+
+- word: "difficult"
+  wordAlternatives: ["hard"]
+  translation: "трудно"
+  translationAlternatives: ["сложно", "тяжело", "трудный", "сложный"]
+  category: "adverb"
+  tags: ["descriptions"]
+  complexity: 2
+  usefulness: 5
+  notes: "Мне трудно: it is difficult for me. Сложно leans towards complicated, тяжело towards heavy or exhausting. The adjective is трудный."
+
+- word: "easy"
+  wordAlternatives: ["simple"]
+  translation: "легко"
+  translationAlternatives: ["просто", "лёгкий", "легкий", "простой"]
+  category: "adverb"
+  tags: ["descriptions"]
+  complexity: 2
+  usefulness: 5
+  notes: "Легко is pronounced лехко. Просто means simple, and also just or simply. The adjective is лёгкий, which also means light (not heavy)."
+
+- word: "hungry"
+  translation: "голодный"
+  category: "adjective"
+  tags: ["descriptions", "food and drink"]
+  complexity: 2
+  usefulness: 4
+  notes: "Masculine dictionary form; feminine голодная. Я голодный or я голоден: I am hungry. Я хочу есть is the most common way to say it."
+
+- word: "to build"
+  translation: "строить"
+  translationAlternatives: ["построить"]
+  category: "verb"
+  tags: ["activities"]
+  complexity: 2
+  usefulness: 3
+  notes: "Строить is imperfective (to be building), построить is perfective (to build and finish)."
+
+- word: "to swim"
+  translation: "плавать"
+  translationAlternatives: ["плыть"]
+  category: "verb"
+  tags: ["activities", "sport"]
+  complexity: 2
+  usefulness: 4
+  notes: "Плавать is swimming in general or as an ability (я умею плавать); плыть is swimming in one direction right now."
+
+- word: "fish"
+  translation: "рыба"
+  category: "noun"
+  tags: ["animal", "food and drink"]
+  complexity: 1
+  usefulness: 4
+  notes: "Рыба is both the animal and the food. Plural: рыбы."
+
+- word: "lunch"
+  translation: "обед"
+  category: "noun"
+  tags: ["food and drink"]
+  complexity: 1
+  usefulness: 5
+  notes: "The midday meal, usually the main meal of the day. На обед: for lunch."
+
+- word: "evening"
+  translation: "вечер"
+  category: "noun"
+  tags: ["time"]
+  complexity: 1
+  usefulness: 5
+  notes: "Добрый вечер: good evening. Вечером: in the evening."
+
+- word: "party"
+  translation: "вечеринка"
+  translationAlternatives: ["тусовка"]
+  category: "noun"
+  tags: ["activities"]
+  complexity: 2
+  usefulness: 4
+  notes: "A social party. Тусовка is slang for a get-together; a political party is партия."
+
+- word: "holiday"
+  wordAlternatives: ["vacation"]
+  translation: "отпуск"
+  translationAlternatives: ["праздник", "каникулы"]
+  category: "noun"
+  tags: ["time", "work"]
+  complexity: 3
+  usefulness: 4
+  notes: "Отпуск is time off work (в отпуске: on holiday). Каникулы (plural) are school or university holidays. Праздник is a celebration or public holiday."
+
+- word: "family"
+  translation: "семья"
+  category: "noun"
+  tags: ["family", "people"]
+  complexity: 1
+  usefulness: 5
+
+- word: "group"
+  translation: "группа"
+  category: "noun"
+  tags: ["people", "education"]
+  complexity: 1
+  usefulness: 4
+
+- word: "lesson"
+  wordAlternatives: ["class"]
+  translation: "урок"
+  translationAlternatives: ["занятие"]
+  category: "noun"
+  tags: ["education"]
+  complexity: 1
+  usefulness: 4
+  notes: "Урок is a lesson, especially at school; занятие is a class or session, e.g. at university or in a course."
+
+- word: "job"
+  wordAlternatives: ["work"]
+  translation: "работа"
+  category: "noun"
+  tags: ["work"]
+  complexity: 1
+  usefulness: 5
+  notes: "Работа is both a job and work in general. На работе: at work."
+
+- word: "office"
+  translation: "офис"
+  translationAlternatives: ["кабинет"]
+  category: "noun"
+  tags: ["work", "places"]
+  complexity: 1
+  usefulness: 4
+  notes: "Офис is a company's office; кабинет is a single office room, e.g. a doctor's or a study at home."
+
+- word: "computer"
+  translation: "компьютер"
+  category: "noun"
+  tags: ["objects", "technology"]
+  complexity: 1
+  usefulness: 4
+
+- word: "internet"
+  wordAlternatives: ["the internet"]
+  translation: "интернет"
+  category: "noun"
+  tags: ["technology", "communication"]
+  complexity: 1
+  usefulness: 4
+  notes: "Written in lowercase. В интернете: on the internet."
+
+- word: "apartment"
+  wordAlternatives: ["flat"]
+  translation: "квартира"
+  category: "noun"
+  tags: ["home", "places"]
+  complexity: 2
+  usefulness: 5
+
+- word: "building"
+  translation: "здание"
+  category: "noun"
+  tags: ["places"]
+  complexity: 2
+  usefulness: 4
+  notes: "Здание is a building in general. A residential building is usually called дом."
+
+- word: "neighbourhood"
+  wordAlternatives: ["neighborhood", "district", "area"]
+  translation: "район"
+  category: "noun"
+  tags: ["places"]
+  complexity: 2
+  usefulness: 4
+  notes: "Район is both a neighbourhood and an administrative district of a city."
+
+- word: "place"
+  wordAlternatives: ["spot", "seat"]
+  translation: "место"
+  category: "noun"
+  tags: ["places", "basics"]
+  complexity: 1
+  usefulness: 5
+  notes: "Место also means a seat or room (space): это место свободно? (is this seat free?)."
+
+- word: "station"
+  translation: "станция"
+  translationAlternatives: ["вокзал"]
+  category: "noun"
+  tags: ["places", "transport"]
+  complexity: 2
+  usefulness: 4
+  notes: "Станция is a stop, e.g. a metro station. Вокзал is a main railway or bus station building."
+
+- word: "park"
+  translation: "парк"
+  category: "noun"
+  tags: ["places", "nature"]
+  complexity: 1
+  usefulness: 4
+
+- word: "stadium"
+  translation: "стадион"
+  category: "noun"
+  tags: ["places", "sport"]
+  complexity: 1
+  usefulness: 3
+
+- word: "exhibition"
+  wordAlternatives: ["exhibit", "show"]
+  translation: "выставка"
+  category: "noun"
+  tags: ["activities", "places"]
+  complexity: 2
+  usefulness: 3
+
+- word: "dacha"
+  wordAlternatives: ["datcha", "summer house", "country house", "cottage"]
+  translation: "дача"
+  category: "noun"
+  tags: ["home", "places"]
+  complexity: 2
+  usefulness: 4
+  notes: "A country house or cottage outside the city, often with a vegetable garden. На даче: at the dacha."
+
+- word: "forest"
+  wordAlternatives: ["woods"]
+  translation: "лес"
+  category: "noun"
+  tags: ["nature", "places"]
+  complexity: 1
+  usefulness: 4
+  notes: "В лесу: in the forest (a special ending after в and на)."
+
+- word: "island"
+  translation: "остров"
+  category: "noun"
+  tags: ["nature", "places"]
+  complexity: 2
+  usefulness: 3
+  notes: "На острове: on the island."
+
+- word: "moon"
+  translation: "луна"
+  category: "noun"
+  tags: ["nature"]
+  complexity: 1
+  usefulness: 3
+  notes: "Capitalised (Луна) when it means the Moon as a celestial body."
+
+- word: "earth"
+  wordAlternatives: ["ground", "land"]
+  translation: "земля"
+  category: "noun"
+  tags: ["nature"]
+  complexity: 2
+  usefulness: 4
+  notes: "Земля is the planet (capitalised: Земля), but also the ground, soil and land."
