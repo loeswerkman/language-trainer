@@ -2152,3 +2152,69 @@
   complexity: 2
   usefulness: 4
   notes: "Земля is the planet (capitalised: Земля), but also the ground, soil and land."
+
+- word: "bad"
+  translation: "плохой"
+  translationAlternatives: ["плохо"]
+  category: "adjective"
+  tags: ["descriptions"]
+  complexity: 1
+  usefulness: 5
+  notes: "Masculine dictionary form; feminine плохая, neuter плохое, plural плохие. The adverb плохо means badly, or \"it's bad\": мне плохо (I feel bad)."
+
+- word: "few"
+  wordAlternatives: ["little", "not much", "not many"]
+  translation: "мало"
+  category: "adverb"
+  tags: ["quantity", "basics"]
+  complexity: 2
+  usefulness: 4
+  notes: "The opposite of много, and also used with the genitive: мало времени (little time). Мало stresses that it is not enough; несколько means a few, немного a little."
+
+- word: "exercise"
+  wordAlternatives: ["task", "assignment"]
+  translation: "задание"
+  translationAlternatives: ["упражнение"]
+  category: "noun"
+  tags: ["education"]
+  complexity: 2
+  usefulness: 4
+  notes: "Задание is a task or assignment, e.g. домашнее задание (homework). Упражнение is a (practice or physical) exercise."
+
+- word: "time (occurrence)"
+  wordAlternatives: ["time", "occasion"]
+  translation: "раз"
+  category: "noun"
+  tags: ["time", "basics"]
+  complexity: 2
+  usefulness: 5
+  notes: "Ещё раз: one more time. Один раз: once; два раза: twice. For time as a concept, use время."
+
+- word: "nurse"
+  translation: "медсестра"
+  translationAlternatives: ["медбрат"]
+  category: "noun"
+  tags: ["professions"]
+  complexity: 2
+  usefulness: 3
+  notes: "Short for медицинская сестра (literally medical sister). A male nurse is медбрат."
+
+- word: "to remember"
+  wordAlternatives: ["to recall"]
+  translation: "помнить"
+  translationAlternatives: ["вспомнить", "запомнить", "вспоминать", "запоминать"]
+  category: "verb"
+  tags: ["activities", "education"]
+  complexity: 3
+  usefulness: 5
+  notes: "Помнить is to remember (keep in memory): я помню. Вспомнить is to recall something forgotten; запомнить is to memorise."
+
+- word: "a little"
+  wordAlternatives: ["a bit", "some", "a few"]
+  translation: "немного"
+  translationAlternatives: ["немножко", "чуть-чуть"]
+  category: "adverb"
+  tags: ["quantity", "basics"]
+  complexity: 2
+  usefulness: 5
+  notes: "Я немного говорю по-русски: I speak a little Russian. With nouns it takes the genitive: немного воды (a little water). Немножко and чуть-чуть are more colloquial."
