@@ -2218,3 +2218,19 @@
   complexity: 2
   usefulness: 5
   notes: "Я немного говорю по-русски: I speak a little Russian. With nouns it takes the genitive: немного воды (a little water). Немножко and чуть-чуть are more colloquial."
+
+- word: "together"
+  translation: "вместе"
+  category: "adverb"
+  tags: ["basics"]
+  complexity: 2
+  usefulness: 5
+  notes: "Вместе с: together with, e.g. вместе с другом (together with a friend)."
+
+- word: "question"
+  translation: "вопрос"
+  category: "noun"
+  tags: ["communication", "education", "basics"]
+  complexity: 1
+  usefulness: 5
+  notes: "Задать вопрос: to ask a question. У меня вопрос: I have a question."
