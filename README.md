@@ -100,10 +100,12 @@ API endpoints:
 - `GET /api/sessions/{id}/results` returns the counts per word for one session
 - `GET /api/vocabulary?language=russian` returns every word with its counts over all sessions and when it was last answered
 
-The server stores its data in a SQLite database at `data/language-trainer.db` (git-ignored). Existing
-databases automatically gain the English alternatives column and the training tables on startup,
-preserving word IDs and Russian alternatives. There is no general migration system yet. Because the
-database now holds answer history that is not in the YAML, deleting it loses all training results.
+The server stores its data in a SQLite database at `data/language-trainer.db` (git-ignored). On startup,
+Flyway applies any pending schema migrations (Kotlin classes in `server/.../database/migrations`, listed in
+`allMigrations`); an existing database is first copied to `language-trainer.db.before-v<version>`. Never change a
+released migration: add a new one. Answers refer to the answered item by an item key (`vocabulary:<word id>` for words),
+so other kinds of items, such as grammar, can be added later. Because the database holds answer history that is not in
+the YAML, deleting it loses all training results.
 The paths can be changed with the `DATABASE_FILE` and `VOCABULARY_DIR` environment variables.
 
 ### Running tests

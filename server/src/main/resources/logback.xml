@@ -11,4 +11,5 @@
     <logger name="io.netty" level="INFO"/>
     <logger name="Exposed" level="INFO"/>
     <logger name="org.sqlite" level="INFO"/>
+    <logger name="org.flywaydb" level="INFO"/>
 </configuration>

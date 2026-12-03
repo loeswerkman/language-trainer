@@ -30,6 +30,10 @@ class WordRepository(private val database: Database) {
         WordsTable.selectAll().where { WordsTable.id eq id }.singleOrNull()?.toWord()
     }
 
+    fun findByIds(ids: Collection<Long>): List<Word> = if (ids.isEmpty()) emptyList() else transaction(database) {
+        WordsTable.selectAll().where { WordsTable.id inList ids }.orderBy(WordsTable.id).map { it.toWord() }
+    }
+
     fun findLanguages(): List<String> = transaction(database) {
         WordsTable.select(WordsTable.language)
             .withDistinct()

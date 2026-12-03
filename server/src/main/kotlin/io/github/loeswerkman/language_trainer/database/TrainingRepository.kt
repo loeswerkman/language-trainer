@@ -1,6 +1,7 @@
 package io.github.loeswerkman.language_trainer.database
 
 import io.github.loeswerkman.language_trainer.training.AnswerSubmission
+import io.github.loeswerkman.language_trainer.training.ItemKey
 import io.github.loeswerkman.language_trainer.training.TrainingSession
 import io.github.loeswerkman.language_trainer.vocabulary.AnswerResult
 import io.github.loeswerkman.language_trainer.vocabulary.VocabularyItem
@@ -8,19 +9,16 @@ import io.github.loeswerkman.language_trainer.vocabulary.WordStatistics
 import io.github.loeswerkman.language_trainer.vocabulary.correctStreak
 import io.github.loeswerkman.language_trainer.vocabulary.evaluateAnswer
 import org.jetbrains.exposed.v1.core.JoinType
+import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.SortOrder
-import org.jetbrains.exposed.v1.core.case
 import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.intLiteral
-import org.jetbrains.exposed.v1.core.max
-import org.jetbrains.exposed.v1.core.sum
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
-/** Saves training sessions and their answers, and calculates per-word statistics from the saved answers. */
+/** Saves training sessions and their answers, and calculates per-item statistics from the saved answers. */
 class TrainingRepository(
     private val database: Database,
     private val words: WordRepository,
@@ -49,8 +47,8 @@ class TrainingRepository(
         transaction(database) {
             AnswersTable.insert {
                 it[sessionId] = session.id
-                it[wordId] = word.id
-                it[direction] = submission.direction
+                it[itemKey] = ItemKey.vocabulary(word.id).value
+                it[variant] = submission.direction.name
                 it[answer] = submission.answer
                 it[AnswersTable.result] = result
                 it[answeredAt] = clock()
@@ -60,26 +58,13 @@ class TrainingRepository(
     }
 
     /** Statistics for the words answered in one session. */
-    fun sessionStatistics(sessionId: Long): List<WordStatistics> = transaction(database) {
-        val correct = countOf(AnswerResult.CORRECT)
-        val almostCorrect = countOf(AnswerResult.ALMOST_CORRECT)
-        val incorrect = countOf(AnswerResult.INCORRECT)
-
-        WordsTable.join(AnswersTable, JoinType.INNER, WordsTable.id, AnswersTable.wordId)
-            .select(WordsTable.id, WordsTable.word, WordsTable.translation, correct, almostCorrect, incorrect)
-            .where { AnswersTable.sessionId eq sessionId }
-            .groupBy(WordsTable.id, WordsTable.word, WordsTable.translation)
-            .map {
-                WordStatistics(
-                    wordId = it[WordsTable.id],
-                    word = it[WordsTable.word],
-                    translation = it[WordsTable.translation],
-                    correct = it[correct] ?: 0,
-                    almostCorrect = it[almostCorrect] ?: 0,
-                    incorrect = it[incorrect] ?: 0,
-                )
-            }
-            .sortedWith(WordStatistics.byScore)
+    fun sessionStatistics(sessionId: Long): List<WordStatistics> {
+        val results = resultsByItem { AnswersTable.sessionId eq sessionId }
+        val wordsById = words.findByIds(results.keys.mapNotNull { it.vocabularyWordId }).associateBy { it.id }
+        return results.mapNotNull { (key, item) ->
+            val word = key.vocabularyWordId?.let(wordsById::get) ?: return@mapNotNull null
+            WordStatistics(word.id, word.word, word.translation, item.correct, item.almostCorrect, item.incorrect)
+        }.sortedWith(WordStatistics.byScore)
     }
 
     /**
@@ -87,40 +72,50 @@ class TrainingRepository(
      * many times in a row it was answered correctly most recently (which decides whether it is learned).
      */
     fun vocabulary(language: String): List<VocabularyItem> {
-        val correct = countOf(AnswerResult.CORRECT)
-        val almostCorrect = countOf(AnswerResult.ALMOST_CORRECT)
-        val incorrect = countOf(AnswerResult.INCORRECT)
-        val lastAnsweredAt = AnswersTable.answeredAt.max()
-
-        val (answered, streaks) = transaction(database) {
-            val answersOfLanguage = AnswersTable.join(WordsTable, JoinType.INNER, AnswersTable.wordId, WordsTable.id)
-            val counts = answersOfLanguage
-                .select(AnswersTable.wordId, correct, almostCorrect, incorrect, lastAnsweredAt)
-                .where { WordsTable.language eq language }
-                .groupBy(AnswersTable.wordId)
-                .associateBy { it[AnswersTable.wordId] }
-            val results = answersOfLanguage
-                .select(AnswersTable.wordId, AnswersTable.result)
-                .where { WordsTable.language eq language }
-                .orderBy(AnswersTable.answeredAt to SortOrder.ASC, AnswersTable.id to SortOrder.ASC)
-                .map { it[AnswersTable.wordId] to it[AnswersTable.result] }
-                .groupBy({ it.first }, { it.second })
-            counts to results.mapValues { (_, inOrder) -> correctStreak(inOrder) }
-        }
+        val results = resultsByItem { TrainingSessionsTable.language eq language }
         return words.findAll(language).map { word ->
-            val row = answered[word.id] ?: return@map VocabularyItem(word)
+            val item = results[ItemKey.vocabulary(word.id)] ?: return@map VocabularyItem(word)
             VocabularyItem(
                 word = word,
-                correct = row[correct] ?: 0,
-                almostCorrect = row[almostCorrect] ?: 0,
-                incorrect = row[incorrect] ?: 0,
-                lastAnsweredAt = row[lastAnsweredAt],
-                correctStreak = streaks[word.id] ?: 0,
+                correct = item.correct,
+                almostCorrect = item.almostCorrect,
+                incorrect = item.incorrect,
+                lastAnsweredAt = item.lastAnsweredAt,
+                correctStreak = item.correctStreak,
             )
         }
     }
 
-    /** SUM(CASE WHEN result = [result] THEN 1 ELSE 0 END): the number of answers per word with that result. */
-    private fun countOf(result: AnswerResult) =
-        case().When(AnswersTable.result eq result, intLiteral(1)).Else(intLiteral(0)).sum()
+    /** The results of every item answered in the sessions matching [where], whatever kind of item it is. */
+    private fun resultsByItem(where: () -> Op<Boolean>): Map<ItemKey, ItemResults> = transaction(database) {
+        AnswersTable.join(TrainingSessionsTable, JoinType.INNER, AnswersTable.sessionId, TrainingSessionsTable.id)
+            .select(AnswersTable.itemKey, AnswersTable.result, AnswersTable.answeredAt)
+            .where(where)
+            // Answers at the same moment keep the order in which they were given.
+            .orderBy(AnswersTable.answeredAt to SortOrder.ASC, AnswersTable.id to SortOrder.ASC)
+            .groupBy({ ItemKey(it[AnswersTable.itemKey]) }, { it[AnswersTable.result] to it[AnswersTable.answeredAt] })
+            .mapValues { (_, answers) -> ItemResults.of(answers) }
+    }
+
+    private data class ItemResults(
+        val correct: Int,
+        val almostCorrect: Int,
+        val incorrect: Int,
+        val lastAnsweredAt: Long,
+        val correctStreak: Int,
+    ) {
+        companion object {
+            /** [answers] are the results with when they were given, oldest first, and never empty. */
+            fun of(answers: List<Pair<AnswerResult, Long>>): ItemResults {
+                val results = answers.map { it.first }
+                return ItemResults(
+                    correct = results.count { it == AnswerResult.CORRECT },
+                    almostCorrect = results.count { it == AnswerResult.ALMOST_CORRECT },
+                    incorrect = results.count { it == AnswerResult.INCORRECT },
+                    lastAnsweredAt = answers.last().second,
+                    correctStreak = correctStreak(results),
+                )
+            }
+        }
+    }
 }

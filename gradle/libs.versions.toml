@@ -2,6 +2,7 @@
 androidx-lifecycle = "2.11.0"
 composeMultiplatform = "1.12.2"
 exposed = "1.6.0"
+flyway = "13.13.0"
 kaml = "0.104.0"
 kotlin = "2.4.21"
 kotlinx-coroutines = "1.11.0"
@@ -37,6 +38,7 @@ kotlinx-serializationJson = { module = "org.jetbrains.kotlinx:kotlinx-serializat
 kaml = { module = "com.charleskorn.kaml:kaml", version.ref = "kaml" }
 exposed-core = { module = "org.jetbrains.exposed:exposed-core", version.ref = "exposed" }
 exposed-jdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "exposed" }
+flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqlite-jdbc" }
 wrappers-browser = { module = "org.jetbrains.kotlin-wrappers:kotlin-browser", version.ref = "kotlin-wrappers" }
 
