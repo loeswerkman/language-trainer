@@ -24,10 +24,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.github.loeswerkman.language_trainer.theme.AppColors
-import io.github.loeswerkman.language_trainer.vocabulary.AnswerResult
-import io.github.loeswerkman.language_trainer.vocabulary.TranslationDirection
-import io.github.loeswerkman.language_trainer.vocabulary.acceptedAnswers
-import io.github.loeswerkman.language_trainer.vocabulary.prompt
+import io.github.loeswerkman.language_trainer.training.AnswerResult
 
 /**
  * Shows the current card of [session]. [onSubmit] checks the typed answer; [onNext] moves on, or starts a new round
@@ -36,16 +33,16 @@ import io.github.loeswerkman.language_trainer.vocabulary.prompt
 @Composable
 fun FlashcardScreen(session: FlashcardSession, onSubmit: (String) -> Unit, onNext: () -> Unit) {
     // Cleared whenever another card is shown, also when a new filter changes the upcoming cards.
-    var answer by remember(session.position, session.currentWord.id) { mutableStateOf("") }
+    var answer by remember(session.position, session.currentCard.id) { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
 
     fun submitOrContinue() {
         if (session.isAnswered) onNext() else onSubmit(answer)
     }
 
-    LaunchedEffect(session.position, session.currentWord.id) { focusRequester.requestFocus() }
+    LaunchedEffect(session.position, session.currentCard.id) { focusRequester.requestFocus() }
 
-    val word = session.currentWord
+    val card = session.currentCard
     Text(
         "Card ${session.position + 1} of ${session.size} · ${session.correctCount} correct",
         style = MaterialTheme.typography.bodyMedium,
@@ -57,28 +54,21 @@ fun FlashcardScreen(session: FlashcardSession, onSubmit: (String) -> Unit, onNex
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(word.prompt(session.direction), style = MaterialTheme.typography.displaySmall)
+            Text(card.prompt, style = MaterialTheme.typography.displaySmall)
         }
     }
 
     OutlinedTextField(
         value = answer,
         onValueChange = { if (!session.isAnswered) answer = it },
-        label = {
-            Text(
-                when (session.direction) {
-                    TranslationDirection.TO_ENGLISH -> "English translation"
-                    TranslationDirection.FROM_ENGLISH -> "Translation"
-                },
-            )
-        },
+        label = { Text(card.answerLabel) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { submitOrContinue() }),
         modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
     )
 
-    session.lastResult?.let { Feedback(it, word.acceptedAnswers(session.direction), word.notes) }
+    session.lastResult?.let { Feedback(it, card.acceptedAnswers, card.notes) }
 
     Button(onClick = ::submitOrContinue) {
         Text(

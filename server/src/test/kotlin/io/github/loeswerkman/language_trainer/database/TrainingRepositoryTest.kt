@@ -1,13 +1,19 @@
 package io.github.loeswerkman.language_trainer.database
 
+import io.github.loeswerkman.language_trainer.training.AnswerResult
 import io.github.loeswerkman.language_trainer.training.AnswerSubmission
-import io.github.loeswerkman.language_trainer.vocabulary.AnswerResult
+import io.github.loeswerkman.language_trainer.training.ItemKey
+import io.github.loeswerkman.language_trainer.training.ItemStatistics
+import io.github.loeswerkman.language_trainer.training.TrainingSections
+import io.github.loeswerkman.language_trainer.vocabulary.TranslationDirection
 import io.github.loeswerkman.language_trainer.vocabulary.TranslationDirection.FROM_ENGLISH
 import io.github.loeswerkman.language_trainer.vocabulary.TranslationDirection.TO_ENGLISH
 import io.github.loeswerkman.language_trainer.vocabulary.VocabularyEntry
 import io.github.loeswerkman.language_trainer.vocabulary.VocabularyItem
+import io.github.loeswerkman.language_trainer.vocabulary.VocabularySection
+import io.github.loeswerkman.language_trainer.vocabulary.Word
 import io.github.loeswerkman.language_trainer.vocabulary.WordCategory
-import io.github.loeswerkman.language_trainer.vocabulary.WordStatistics
+import io.github.loeswerkman.language_trainer.vocabulary.card
 import java.nio.file.Files
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
@@ -24,7 +30,13 @@ class TrainingRepositoryTest {
     private val tempDir = Files.createTempDirectory("training-repository-test")
     private val database = connectDatabase(tempDir.resolve("test.db"))
     private val words = WordRepository(database)
-    private val training = TrainingRepository(database, words)
+    private val section = VocabularySection(words)
+    private val sections = TrainingSections(listOf(section))
+    private val training = TrainingRepository(database, sections)
+
+    private fun TrainingRepository.vocabulary(language: String) = section.items(language, resultsByLanguage(language))
+
+    private fun answer(word: Word, direction: TranslationDirection, text: String) = word.card(direction).submission(text)
 
     @AfterTest
     fun cleanUp() {
@@ -37,11 +49,11 @@ class TrainingRepositoryTest {
         val session = training.startSession("russian")
         val cat = words.findAll().single()
 
-        assertEquals(AnswerResult.CORRECT, training.recordAnswer(session, AnswerSubmission(cat.id, TO_ENGLISH, "Cat")))
-        assertEquals(AnswerResult.ALMOST_CORRECT, training.recordAnswer(session, AnswerSubmission(cat.id, FROM_ENGLISH, "кошко")))
-        assertEquals(AnswerResult.INCORRECT, training.recordAnswer(session, AnswerSubmission(cat.id, TO_ENGLISH, "dog")))
+        assertEquals(AnswerResult.CORRECT, training.recordAnswer(session, answer(cat, TO_ENGLISH, "Cat")))
+        assertEquals(AnswerResult.ALMOST_CORRECT, training.recordAnswer(session, answer(cat, FROM_ENGLISH, "кошко")))
+        assertEquals(AnswerResult.INCORRECT, training.recordAnswer(session, answer(cat, TO_ENGLISH, "dog")))
 
-        assertEquals(listOf(WordStatistics(cat.id, "cat", "кошка", 1, 1, 1)), training.sessionStatistics(session.id))
+        assertEquals(listOf(ItemStatistics(ItemKey.vocabulary(cat.id), "cat", "кошка", 1, 1, 1)), training.sessionStatistics(session.id))
     }
 
     @Test
@@ -49,8 +61,20 @@ class TrainingRepositoryTest {
         words.sync("dutch", listOf(entry("cat", "kat")))
         val session = training.startSession("russian")
 
-        assertNull(training.recordAnswer(session, AnswerSubmission(words.findAll().single().id, TO_ENGLISH, "cat")))
-        assertNull(training.recordAnswer(session, AnswerSubmission(999, TO_ENGLISH, "cat")))
+        assertNull(training.recordAnswer(session, answer(words.findAll().single(), TO_ENGLISH, "cat")))
+        assertNull(training.recordAnswer(session, AnswerSubmission(ItemKey.vocabulary(999), "TO_ENGLISH", "cat")))
+        assertEquals(emptyList(), training.sessionStatistics(session.id))
+    }
+
+    @Test
+    fun rejectsUnknownVariantsAndSections() {
+        words.sync("russian", listOf(entry("cat", "кошка")))
+        val session = training.startSession("russian")
+        val cat = ItemKey.vocabulary(words.findAll().single().id)
+
+        assertNull(training.recordAnswer(session, AnswerSubmission(cat, "SIDEWAYS", "cat")))
+        assertNull(training.recordAnswer(session, AnswerSubmission(cat, null, "cat")))
+        assertNull(training.recordAnswer(session, AnswerSubmission(ItemKey("grammar:1"), null, "cat")))
         assertEquals(emptyList(), training.sessionStatistics(session.id))
     }
 
@@ -60,24 +84,24 @@ class TrainingRepositoryTest {
         val (cat, dog) = words.findAll()
         val first = training.startSession("russian")
         val second = training.startSession("russian")
-        training.recordAnswer(first, AnswerSubmission(cat.id, TO_ENGLISH, "cat"))
-        training.recordAnswer(second, AnswerSubmission(dog.id, TO_ENGLISH, "wrong"))
+        training.recordAnswer(first, answer(cat, TO_ENGLISH, "cat"))
+        training.recordAnswer(second, answer(dog, TO_ENGLISH, "wrong"))
 
-        assertEquals(listOf("cat"), training.sessionStatistics(first.id).map { it.word })
-        assertEquals(listOf(WordStatistics(dog.id, "dog", "собака", 0, 0, 1)), training.sessionStatistics(second.id))
+        assertEquals(listOf("cat"), training.sessionStatistics(first.id).map { it.label })
+        assertEquals(listOf(ItemStatistics(ItemKey.vocabulary(dog.id), "dog", "собака", 0, 0, 1)), training.sessionStatistics(second.id))
     }
 
     @Test
     fun vocabularyCountsAllSessionsAndIncludesUnansweredWords() {
         var now = 1_000L
-        val training = TrainingRepository(database, words) { now }
+        val training = TrainingRepository(database, sections) { now }
         words.sync("russian", listOf(entry("cat", "кошка"), entry("dog", "собака"), entry("bird", "птица")))
         words.sync("dutch", listOf(entry("cat", "kat")))
         val (cat, dog) = words.findAll("russian")
         repeat(2) {
             val session = training.startSession("russian")
-            training.recordAnswer(session, AnswerSubmission(cat.id, TO_ENGLISH, "cat"))
-            training.recordAnswer(session, AnswerSubmission(dog.id, TO_ENGLISH, "wrong"))
+            training.recordAnswer(session, answer(cat, TO_ENGLISH, "cat"))
+            training.recordAnswer(session, answer(dog, TO_ENGLISH, "wrong"))
             now += 1_000
         }
 
@@ -94,7 +118,7 @@ class TrainingRepositoryTest {
         words.sync("russian", listOf(entry("cat", "кошка")))
         val cat = words.findAll().single()
         val session = training.startSession("russian")
-        fun answer(text: String) = training.recordAnswer(session, AnswerSubmission(cat.id, TO_ENGLISH, text))
+        fun answer(text: String) = training.recordAnswer(session, answer(cat, TO_ENGLISH, text))
         fun item() = training.vocabulary("russian").single()
 
         answer("cat")
@@ -117,7 +141,7 @@ class TrainingRepositoryTest {
         val cat = entry("cat", "кошка")
         words.sync("russian", listOf(cat))
         val session = training.startSession("russian")
-        training.recordAnswer(session, AnswerSubmission(words.findAll().single().id, TO_ENGLISH, "cat"))
+        training.recordAnswer(session, answer(words.findAll().single(), TO_ENGLISH, "cat"))
 
         words.sync("russian", listOf(cat.copy(translationAlternatives = listOf("кот"))))
 

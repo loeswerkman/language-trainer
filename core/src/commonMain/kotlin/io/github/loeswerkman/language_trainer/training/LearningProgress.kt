@@ -1,4 +1,4 @@
-package io.github.loeswerkman.language_trainer.vocabulary
+package io.github.loeswerkman.language_trainer.training
 
 /** A word is learned once it has been answered correctly this many times in a row. */
 const val LEARNED_STREAK = 5

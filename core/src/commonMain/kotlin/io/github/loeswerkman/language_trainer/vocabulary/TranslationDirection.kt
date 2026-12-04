@@ -1,6 +1,9 @@
 package io.github.loeswerkman.language_trainer.vocabulary
 
-/** Which side of a [Word] is shown, and which side the user has to type. */
+import io.github.loeswerkman.language_trainer.training.Card
+import io.github.loeswerkman.language_trainer.training.ItemKey
+
+/** Which side of a [Word] is shown, and which side the user has to type. Saved as the variant of an answer. */
 enum class TranslationDirection {
     /** Show the foreign word, answer in English. */
     TO_ENGLISH,
@@ -9,13 +12,22 @@ enum class TranslationDirection {
     FROM_ENGLISH,
 }
 
-fun Word.prompt(direction: TranslationDirection): String = when (direction) {
-    TranslationDirection.TO_ENGLISH -> translation
-    TranslationDirection.FROM_ENGLISH -> word
-}
-
-/** The accepted answers, with the main answer first. */
-fun Word.acceptedAnswers(direction: TranslationDirection): List<String> = when (direction) {
-    TranslationDirection.TO_ENGLISH -> listOf(word) + wordAlternatives
-    TranslationDirection.FROM_ENGLISH -> listOf(translation) + translationAlternatives
+/** The card that asks this word in [direction]. */
+fun Word.card(direction: TranslationDirection): Card = when (direction) {
+    TranslationDirection.TO_ENGLISH -> Card(
+        itemKey = ItemKey.vocabulary(id),
+        variant = direction.name,
+        prompt = translation,
+        answerLabel = "English translation",
+        acceptedAnswers = listOf(word) + wordAlternatives,
+        notes = notes,
+    )
+    TranslationDirection.FROM_ENGLISH -> Card(
+        itemKey = ItemKey.vocabulary(id),
+        variant = direction.name,
+        prompt = word,
+        answerLabel = "Translation",
+        acceptedAnswers = listOf(translation) + translationAlternatives,
+        notes = notes,
+    )
 }

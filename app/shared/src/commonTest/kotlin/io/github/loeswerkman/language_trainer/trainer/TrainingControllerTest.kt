@@ -4,23 +4,26 @@ import io.github.loeswerkman.language_trainer.query.ListQuery
 import io.github.loeswerkman.language_trainer.query.SortDirection
 import io.github.loeswerkman.language_trainer.query.SortKey
 import io.github.loeswerkman.language_trainer.storage.Settings
+import io.github.loeswerkman.language_trainer.training.AnswerResult
 import io.github.loeswerkman.language_trainer.training.AnswerSubmission
+import io.github.loeswerkman.language_trainer.training.ItemKey
+import io.github.loeswerkman.language_trainer.training.ItemStatistics
 import io.github.loeswerkman.language_trainer.training.RecordedAnswer
 import io.github.loeswerkman.language_trainer.training.TrainingSession
-import io.github.loeswerkman.language_trainer.vocabulary.AnswerResult
 import io.github.loeswerkman.language_trainer.vocabulary.TranslationDirection
 import io.github.loeswerkman.language_trainer.vocabulary.VocabularyItem
 import io.github.loeswerkman.language_trainer.vocabulary.VocabularyQueries
 import io.github.loeswerkman.language_trainer.vocabulary.Word
 import io.github.loeswerkman.language_trainer.vocabulary.WordCategory
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.runTest
+import io.github.loeswerkman.language_trainer.vocabulary.card
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 
 class TrainingControllerTest {
 
@@ -33,27 +36,38 @@ class TrainingControllerTest {
         val submissions = mutableListOf<AnswerSubmission>()
         var failSaves = false
 
-        override suspend fun fetchVocabulary(language: String) = items
+        override suspend fun startSession(language: String) = TrainingSession(1, language)
 
         override suspend fun submitAnswer(sessionId: Long, submission: AnswerSubmission): RecordedAnswer {
             if (failSaves) error("offline")
             submissions += submission
             return RecordedAnswer(AnswerResult.CORRECT)
         }
+
+        override suspend fun fetchSessionResults(sessionId: Long) = emptyList<ItemStatistics>()
     }
 
     private val settings = Settings.InMemory()
 
     private fun TestScope.controller(api: FakeApi) = TrainingController(
         api = api,
+        definition = TrainingDefinition(
+            itemsName = "words",
+            fetchItems = { api.items },
+            store = { VocabularyQueries.trainingStore(it, settings) },
+            card = { it.word.card(TranslationDirection.TO_ENGLISH) },
+            emptyMessage = { "No words" },
+            labelColumn = "Word",
+            answerColumn = "Translation",
+        ),
         session = TrainingSession(1, "russian"),
         initialItems = api.items,
-        store = VocabularyQueries.trainingStore("russian", settings),
         scope = this,
         now = { 1_000_000 },
     )
 
-    private val TrainingController.card get() = assertNotNull(visibleRound).currentWord.word
+    /** The English word of the current card. */
+    private val TrainingController<*>.card get() = assertNotNull(visibleRound).currentCard.acceptedAnswers.first()
 
     @Test
     fun trainsUnlearnedWordsNeverAnsweredFirstThenEasiest() = runTest {
@@ -73,7 +87,7 @@ class TrainingControllerTest {
         advanceUntilIdle()
         controller.next()
 
-        assertEquals(listOf(AnswerSubmission(1, TranslationDirection.TO_ENGLISH, "dog")), api.submissions)
+        assertEquals(listOf(AnswerSubmission(ItemKey.vocabulary(1), "TO_ENGLISH", "dog")), api.submissions)
         assertEquals(1, controller.answeredCount)
         assertEquals("cat", controller.card)
     }

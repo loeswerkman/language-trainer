@@ -65,8 +65,12 @@ serves the app for these URLs so refreshing works.
 ### Training sessions and results
 
 Opening the training page starts a new training session. Every answer is sent to the server, which
-evaluates it again and saves it with the session, word, direction and result (correct, almost correct
-or incorrect). "Finish session" shows how each word was answered in that session. The vocabulary page
+evaluates it again and saves it with the session, item, variant (for words, the translation direction) and result
+(correct, almost correct or incorrect). Training works on cards (`Card` in `core/.../training`): each section, such as
+vocabulary, turns its items into cards with a prompt and accepted answers. On the server a `TrainingSection` builds the
+same card to evaluate an answer; in the app a `TrainingDefinition` tells the generic training screen how to fetch the
+section's items, filter them and turn them into cards. "Finish session" shows how each word was answered in that
+session. The vocabulary page
 lists every main word with its translation, category, tags, complexity, usefulness, counts over all
 sessions, score (correct minus incorrect) and when it was last answered. The counts are not stored: they
 are calculated from the saved answers.
@@ -96,8 +100,9 @@ lists can define their own fields and columns. See the [filterable tables ADR](.
 API endpoints:
 
 - `POST /api/sessions` with `{"language": "russian"}` starts a session
-- `POST /api/sessions/{id}/answers` with `{"wordId": 1, "direction": "TO_ENGLISH", "answer": "hello"}` saves an answer
-- `GET /api/sessions/{id}/results` returns the counts per word for one session
+- `POST /api/sessions/{id}/answers` with `{"itemKey": "vocabulary:1", "variant": "TO_ENGLISH", "answer": "hello"}`
+  saves an answer (for words, the variant is the translation direction)
+- `GET /api/sessions/{id}/results` returns the counts per item for one session
 - `GET /api/vocabulary?language=russian` returns every word with its counts over all sessions and when it was last answered
 
 The server stores its data in a SQLite database at `data/language-trainer.db` (git-ignored). On startup,

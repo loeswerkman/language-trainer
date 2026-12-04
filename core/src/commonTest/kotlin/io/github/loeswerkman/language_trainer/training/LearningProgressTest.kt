@@ -1,8 +1,11 @@
-package io.github.loeswerkman.language_trainer.vocabulary
+package io.github.loeswerkman.language_trainer.training
 
-import io.github.loeswerkman.language_trainer.vocabulary.AnswerResult.ALMOST_CORRECT
-import io.github.loeswerkman.language_trainer.vocabulary.AnswerResult.CORRECT
-import io.github.loeswerkman.language_trainer.vocabulary.AnswerResult.INCORRECT
+import io.github.loeswerkman.language_trainer.training.AnswerResult.ALMOST_CORRECT
+import io.github.loeswerkman.language_trainer.training.AnswerResult.CORRECT
+import io.github.loeswerkman.language_trainer.training.AnswerResult.INCORRECT
+import io.github.loeswerkman.language_trainer.vocabulary.VocabularyItem
+import io.github.loeswerkman.language_trainer.vocabulary.Word
+import io.github.loeswerkman.language_trainer.vocabulary.WordCategory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -1,9 +1,8 @@
 package io.github.loeswerkman.language_trainer.trainer
 
-import io.github.loeswerkman.language_trainer.vocabulary.AnswerResult
-import io.github.loeswerkman.language_trainer.vocabulary.TranslationDirection
-import io.github.loeswerkman.language_trainer.vocabulary.Word
-import io.github.loeswerkman.language_trainer.vocabulary.WordCategory
+import io.github.loeswerkman.language_trainer.training.AnswerResult
+import io.github.loeswerkman.language_trainer.training.Card
+import io.github.loeswerkman.language_trainer.training.ItemKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -13,32 +12,26 @@ import kotlin.test.assertTrue
 
 class FlashcardSessionTest {
 
-    private val cat = word(1, "cat", "кошка")
-    private val dog = word(2, "dog", "собака")
-    private val bird = word(3, "bird", "птица")
-    private val words = listOf(cat, dog)
+    private val cat = card("cat", "кошка")
+    private val dog = card("dog", "собака")
+    private val bird = card("bird", "птица")
+    private val cards = listOf(cat, dog)
 
     @Test
     fun countsCorrectAnswersInTheGivenOrder() {
-        val first = FlashcardSession.start(words).submit("cat")
+        val first = FlashcardSession.start(cards).submit("cat")
         assertEquals(AnswerResult.CORRECT, first.lastResult)
 
         val second = first.next().submit("cat")
-        assertEquals(dog, second.currentWord)
+        assertEquals(dog, second.currentCard)
         assertEquals(AnswerResult.INCORRECT, second.lastResult)
         assertEquals(1, second.correctCount)
         assertTrue(second.isRoundFinished)
     }
 
     @Test
-    fun canPractiseFromEnglish() {
-        val session = FlashcardSession.start(words, TranslationDirection.FROM_ENGLISH).submit("кошка")
-        assertEquals(AnswerResult.CORRECT, session.lastResult)
-    }
-
-    @Test
     fun cannotSkipAnswerTwiceOrGoPastTheEnd() {
-        val session = FlashcardSession.start(words)
+        val session = FlashcardSession.start(cards)
         assertFailsWith<IllegalStateException> { session.next() }
         val answered = session.submit("cat")
         assertFailsWith<IllegalStateException> { answered.submit("cat") }
@@ -52,7 +45,7 @@ class FlashcardSessionTest {
         val changed = session.withRemaining(listOf(bird, cat))!!
 
         assertEquals(1, changed.position)
-        assertEquals(bird, changed.currentWord)
+        assertEquals(bird, changed.currentCard)
         assertEquals(2, changed.size)
         assertEquals(1, changed.correctCount)
     }
@@ -63,9 +56,9 @@ class FlashcardSessionTest {
 
         val changed = session.withRemaining(listOf(bird))!!
 
-        assertEquals(cat, changed.currentWord)
+        assertEquals(cat, changed.currentCard)
         assertEquals(AnswerResult.CORRECT, changed.lastResult)
-        assertEquals(bird, changed.next().currentWord)
+        assertEquals(bird, changed.next().currentCard)
 
         val finished = session.withRemaining(listOf(cat))!!
         assertTrue(finished.isRoundFinished)
@@ -78,17 +71,21 @@ class FlashcardSessionTest {
         assertFalse(session.withRemaining(listOf(dog))!!.isAnswered)
     }
 
-    private fun word(id: Long, word: String, translation: String) = Word(
-        id = id,
-        language = "russian",
-        word = word,
-        translation = translation,
-        wordAlternatives = emptyList(),
-        translationAlternatives = emptyList(),
-        category = WordCategory.NOUN,
-        tags = emptyList(),
-        complexity = 1,
-        usefulness = 3,
-        notes = null,
+    @Test
+    fun theSameItemAskedAnotherWayIsAnotherCard() {
+        val catFromEnglish = cat.copy(variant = "FROM_ENGLISH", prompt = "cat", acceptedAnswers = listOf("кошка"))
+        val session = FlashcardSession.start(listOf(cat, dog)).submit("cat")
+
+        val changed = session.withRemaining(listOf(cat, catFromEnglish))!!
+
+        assertEquals(catFromEnglish, changed.next().currentCard)
+    }
+
+    private fun card(answer: String, prompt: String) = Card(
+        itemKey = ItemKey("test:$answer"),
+        variant = "TO_ENGLISH",
+        prompt = prompt,
+        answerLabel = "English translation",
+        acceptedAnswers = listOf(answer),
     )
 }

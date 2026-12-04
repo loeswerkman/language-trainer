@@ -1,13 +1,13 @@
 package io.github.loeswerkman.language_trainer.data
 
+import io.github.loeswerkman.language_trainer.trainer.TrainingApi
 import io.github.loeswerkman.language_trainer.training.AnswerSubmission
+import io.github.loeswerkman.language_trainer.training.ItemStatistics
 import io.github.loeswerkman.language_trainer.training.RecordedAnswer
 import io.github.loeswerkman.language_trainer.training.StartSessionRequest
 import io.github.loeswerkman.language_trainer.training.TrainingSession
-import io.github.loeswerkman.language_trainer.trainer.TrainingApi
 import io.github.loeswerkman.language_trainer.vocabulary.VocabularyItem
 import io.github.loeswerkman.language_trainer.vocabulary.Word
-import io.github.loeswerkman.language_trainer.vocabulary.WordStatistics
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -32,10 +32,10 @@ class VocabularyClient(
         httpClient.get("/api/words") { parameter("language", language) }.body()
 
     /** Every word of [language] with how often and when it was answered. */
-    override suspend fun fetchVocabulary(language: String): List<VocabularyItem> =
+    suspend fun fetchVocabulary(language: String): List<VocabularyItem> =
         httpClient.get("/api/vocabulary") { parameter("language", language) }.body()
 
-    suspend fun startSession(language: String): TrainingSession =
+    override suspend fun startSession(language: String): TrainingSession =
         httpClient.post("/api/sessions") {
             contentType(ContentType.Application.Json)
             setBody(StartSessionRequest(language))
@@ -47,6 +47,6 @@ class VocabularyClient(
             setBody(submission)
         }.body()
 
-    suspend fun fetchSessionResults(sessionId: Long): List<WordStatistics> =
+    override suspend fun fetchSessionResults(sessionId: Long): List<ItemStatistics> =
         httpClient.get("/api/sessions/$sessionId/results").body()
 }

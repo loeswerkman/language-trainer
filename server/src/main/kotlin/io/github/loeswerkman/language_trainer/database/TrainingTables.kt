@@ -1,6 +1,6 @@
 package io.github.loeswerkman.language_trainer.database
 
-import io.github.loeswerkman.language_trainer.vocabulary.AnswerResult
+import io.github.loeswerkman.language_trainer.training.AnswerResult
 import org.jetbrains.exposed.v1.core.Table
 
 // The schema is created and changed by the migrations in `database/migrations`; these objects only describe it for

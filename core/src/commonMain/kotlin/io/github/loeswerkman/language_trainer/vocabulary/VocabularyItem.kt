@@ -8,6 +8,7 @@ import io.github.loeswerkman.language_trainer.query.NumberField
 import io.github.loeswerkman.language_trainer.query.Option
 import io.github.loeswerkman.language_trainer.query.TagsField
 import io.github.loeswerkman.language_trainer.query.TextField
+import io.github.loeswerkman.language_trainer.training.LEARNED_STREAK
 import kotlinx.serialization.Serializable
 
 /** A word together with how it was answered over all training sessions. */
@@ -19,7 +20,7 @@ data class VocabularyItem(
     val incorrect: Int = 0,
     /** Epoch milliseconds of the most recent answer, or null if the word was never answered. */
     val lastAnsweredAt: Long? = null,
-    /** Correct answers in a row up to the most recent answer, see [correctStreak]. */
+    /** Correct answers in a row up to the most recent answer, see `correctStreak`. */
     val correctStreak: Int = 0,
 ) {
     val score: Int get() = correct - incorrect

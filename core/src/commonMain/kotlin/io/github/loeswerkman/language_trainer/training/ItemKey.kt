@@ -1,7 +1,7 @@
 package io.github.loeswerkman.language_trainer.training
 
-import kotlinx.serialization.Serializable
 import kotlin.jvm.JvmInline
+import kotlinx.serialization.Serializable
 
 /**
  * Identifies one trainable item, such as a vocabulary word or (later) a grammar form, as `<section>:<id>`.
@@ -11,6 +11,9 @@ import kotlin.jvm.JvmInline
 @Serializable
 @JvmInline
 value class ItemKey(val value: String) {
+
+    /** The section the item belongs to, e.g. `vocabulary`. */
+    val section: String get() = value.substringBefore(':')
 
     /** The word id if this is the key of a vocabulary word, otherwise null. */
     val vocabularyWordId: Long?

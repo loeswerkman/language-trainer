@@ -1,24 +1,25 @@
 package io.github.loeswerkman.language_trainer
 
+import io.github.loeswerkman.language_trainer.training.AnswerResult
 import io.github.loeswerkman.language_trainer.training.AnswerSubmission
+import io.github.loeswerkman.language_trainer.training.ItemKey
+import io.github.loeswerkman.language_trainer.training.ItemStatistics
 import io.github.loeswerkman.language_trainer.training.RecordedAnswer
 import io.github.loeswerkman.language_trainer.training.TrainingSession
-import io.github.loeswerkman.language_trainer.vocabulary.AnswerResult
 import io.github.loeswerkman.language_trainer.vocabulary.TranslationDirection
 import io.github.loeswerkman.language_trainer.vocabulary.VocabularyItem
 import io.github.loeswerkman.language_trainer.vocabulary.Word
-import io.github.loeswerkman.language_trainer.vocabulary.WordStatistics
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.server.testing.*
-import kotlinx.serialization.json.Json
 import java.nio.file.Files
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.createDirectories
 import kotlin.io.path.deleteRecursively
 import kotlin.io.path.writeText
 import kotlin.test.*
+import kotlinx.serialization.json.Json
 
 @OptIn(ExperimentalPathApi::class)
 class ApplicationTest {
@@ -101,7 +102,7 @@ class ApplicationTest {
 
         suspend fun answer(sessionId: Long, wordId: Long, text: String) = client.post("/api/sessions/$sessionId/answers") {
             contentType(ContentType.Application.Json)
-            setBody(Json.encodeToString(AnswerSubmission(wordId, TranslationDirection.TO_ENGLISH, text)))
+            setBody(Json.encodeToString(AnswerSubmission(ItemKey.vocabulary(wordId), TranslationDirection.TO_ENGLISH.name, text)))
         }
 
         val correct = answer(session.id, cat.id, "cat")
@@ -110,8 +111,8 @@ class ApplicationTest {
         answer(session.id, cat.id, "cot")
         answer(session.id, cat.id, "dog")
 
-        val expected = listOf(WordStatistics(cat.id, "cat", "кошка", correct = 1, almostCorrect = 1, incorrect = 1))
-        assertEquals(expected, Json.decodeFromString<List<WordStatistics>>(client.get("/api/sessions/${session.id}/results").bodyAsText()))
+        val expected = listOf(ItemStatistics(ItemKey.vocabulary(cat.id), "cat", "кошка", correct = 1, almostCorrect = 1, incorrect = 1))
+        assertEquals(expected, Json.decodeFromString<List<ItemStatistics>>(client.get("/api/sessions/${session.id}/results").bodyAsText()))
         val vocabulary = Json.decodeFromString<List<VocabularyItem>>(client.get("/api/vocabulary?language=russian").bodyAsText()).single()
         assertEquals(cat, vocabulary.word)
         assertEquals(Triple(1, 1, 1), Triple(vocabulary.correct, vocabulary.almostCorrect, vocabulary.incorrect))

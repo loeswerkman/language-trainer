@@ -7,44 +7,35 @@ import androidx.compose.runtime.setValue
 import io.github.loeswerkman.language_trainer.components.query.QueryState
 import io.github.loeswerkman.language_trainer.currentTimeMillis
 import io.github.loeswerkman.language_trainer.query.ListQuery
-import io.github.loeswerkman.language_trainer.storage.ListQueryStore
-import io.github.loeswerkman.language_trainer.training.AnswerSubmission
-import io.github.loeswerkman.language_trainer.training.RecordedAnswer
+import io.github.loeswerkman.language_trainer.training.Card
 import io.github.loeswerkman.language_trainer.training.TrainingSession
-import io.github.loeswerkman.language_trainer.vocabulary.VocabularyItem
-import io.github.loeswerkman.language_trainer.vocabulary.Word
+import kotlin.random.Random
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlin.random.Random
-
-/** The server calls training needs. */
-interface TrainingApi {
-    suspend fun fetchVocabulary(language: String): List<VocabularyItem>
-    suspend fun submitAnswer(sessionId: Long, submission: AnswerSubmission): RecordedAnswer
-}
 
 /**
- * Runs a training [session]: practises the words matching the training query in its order, saves every answer, and
- * reorders the cards still to come when the query changes. Statistics are a snapshot, refreshed when a round starts
- * or the query changes, after the answers still being saved are in. Holds Compose state, but no UI.
+ * Runs a training [session] for the section of [definition]: practises the items matching the training query in its
+ * order, saves every answer, and reorders the cards still to come when the query changes. Statistics are a snapshot,
+ * refreshed when a round starts or the query changes, after the answers still being saved are in. Holds Compose
+ * state, but no UI.
  */
 @Stable
-class TrainingController(
+class TrainingController<T>(
     private val api: TrainingApi,
+    private val definition: TrainingDefinition<T>,
     private val session: TrainingSession,
-    initialItems: List<VocabularyItem>,
-    store: ListQueryStore<VocabularyItem>,
+    initialItems: List<T>,
     private val scope: CoroutineScope,
     private val now: () -> Long = ::currentTimeMillis,
     private val random: Random = Random.Default,
 ) {
-    val query = QueryState(store, onChange = ::applyQuery)
+    val query = QueryState(definition.store(session.language), onChange = ::applyQuery)
 
-    var items: List<VocabularyItem> by mutableStateOf(initialItems)
+    var items: List<T> by mutableStateOf(initialItems)
         private set
     private var round: FlashcardSession? by mutableStateOf(roundOf(initialItems, query.query))
     var answeredCount: Int by mutableStateOf(0)
@@ -56,14 +47,14 @@ class TrainingController(
 
     val isReloading: Boolean get() = reloadJob != null
 
-    /** The cards to show, or null while the next round loads or when no words match the query. */
+    /** The cards to show, or null while the next round loads or when no items match the query. */
     val visibleRound: FlashcardSession? get() = round?.takeUnless { isReloading && it.isRoundFinished }
 
     val matchCount: Int get() = items.count { query.fields.matches(it, query.query.filter, now()) }
 
     fun submit(answer: String) {
         val current = checkNotNull(round) { "There is no card to answer" }
-        val submission = AnswerSubmission(current.currentWord.id, current.direction, answer)
+        val submission = current.currentCard.submission(answer)
         answeredCount++
         pendingSaves += scope.launch {
             try {
@@ -87,30 +78,30 @@ class TrainingController(
     suspend fun awaitPendingSaves() = pendingSaves.joinAll()
 
     private fun applyQuery(next: ListQuery) = reload { latest ->
-        val words = cards(latest, next)
-        round = round?.withRemaining(words) ?: words.takeIf { it.isNotEmpty() }?.let { FlashcardSession.start(it) }
+        val cards = cards(latest, next)
+        round = round?.withRemaining(cards) ?: cards.takeIf { it.isNotEmpty() }?.let { FlashcardSession.start(it) }
     }
 
-    private fun cards(items: List<VocabularyItem>, query: ListQuery): List<Word> =
-        this.query.fields.apply(items, query, now(), random).map { it.word }
+    private fun cards(items: List<T>, query: ListQuery): List<Card> =
+        this.query.fields.apply(items, query, now(), random).map(definition.card)
 
-    private fun roundOf(items: List<VocabularyItem>, query: ListQuery): FlashcardSession? =
+    private fun roundOf(items: List<T>, query: ListQuery): FlashcardSession? =
         cards(items, query).takeIf { it.isNotEmpty() }?.let { FlashcardSession.start(it) }
 
     /** Fetches the latest statistics once pending answers are saved, then calls [update]. A newer reload cancels this one. */
-    private fun reload(update: (List<VocabularyItem>) -> Unit) {
+    private fun reload(update: (List<T>) -> Unit) {
         reloadJob?.cancel()
         lateinit var job: Job
         job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 awaitPendingSaves()
-                val latest = api.fetchVocabulary(session.language)
+                val latest = definition.fetchItems(session.language)
                 items = latest
                 update(latest)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                error = "Could not load the words: ${e.message ?: e}"
+                error = "Could not load the ${definition.itemsName}: ${e.message ?: e}"
             } finally {
                 if (reloadJob === job) reloadJob = null
             }

@@ -84,7 +84,8 @@ user to check and learn required pre-knowledge.
 
 1. Database migrations and answers by item key (done, see the
    [SQLite ADR](2026-10-28-13-15-sqlite.md#update-migrations-with-flyway-2026-12-02)).
-2. A generic training core, with vocabulary as its first section.
+2. A generic training core, with vocabulary as its first section (done: `Card`, `TrainingSection` on the server,
+   `TrainingDefinition` in the app).
 3. A grammar section with a list of topics.
 4. Present tense verbs, end to end, including the grammar evaluation.
 5. An overview table per topic.

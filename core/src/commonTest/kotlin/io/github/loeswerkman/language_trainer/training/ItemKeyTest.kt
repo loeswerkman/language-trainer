@@ -11,6 +11,7 @@ class ItemKeyTest {
         // The format is stored with every answer: changing it would detach the saved answers from their words.
         assertEquals("vocabulary:42", ItemKey.vocabulary(42).value)
         assertEquals(42L, ItemKey.vocabulary(42).vocabularyWordId)
+        assertEquals("vocabulary", ItemKey.vocabulary(42).section)
     }
 
     @Test

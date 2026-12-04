@@ -2,9 +2,10 @@ package io.github.loeswerkman.language_trainer.database
 
 import io.github.loeswerkman.language_trainer.database.migrations.V1InitialSchema
 import io.github.loeswerkman.language_trainer.training.AnswerSubmission
+import io.github.loeswerkman.language_trainer.training.ItemKey
+import io.github.loeswerkman.language_trainer.training.TrainingSections
 import io.github.loeswerkman.language_trainer.vocabulary.TranslationDirection.TO_ENGLISH
-import org.jetbrains.exposed.v1.jdbc.SchemaUtils
-import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import io.github.loeswerkman.language_trainer.vocabulary.VocabularySection
 import java.nio.file.Files
 import java.sql.DriverManager
 import kotlin.io.path.ExperimentalPathApi
@@ -15,6 +16,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.jetbrains.exposed.v1.jdbc.SchemaUtils
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 
 @OptIn(ExperimentalPathApi::class)
 class MigrationsTest {
@@ -62,9 +65,10 @@ class MigrationsTest {
 
         val database = connectDatabase(file)
         val words = WordRepository(database)
-        val training = TrainingRepository(database, words)
+        val section = VocabularySection(words)
+        val training = TrainingRepository(database, TrainingSections(listOf(section)))
 
-        val cat = training.vocabulary("russian").single()
+        val cat = section.items("russian", training.resultsByLanguage("russian")).single()
         assertEquals(listOf(), cat.word.wordAlternatives)
         assertEquals(Triple(1, 1, 0), Triple(cat.correct, cat.almostCorrect, cat.incorrect))
         assertEquals(200L, cat.lastAnsweredAt)
@@ -74,7 +78,7 @@ class MigrationsTest {
         )
 
         // New answers continue after the highest existing id, so ids are never reused.
-        training.recordAnswer(training.findSession(1)!!, AnswerSubmission(7, TO_ENGLISH, "cat"))
+        training.recordAnswer(training.findSession(1)!!, AnswerSubmission(ItemKey.vocabulary(7), TO_ENGLISH.name, "cat"))
         assertEquals(listOf("6"), query("SELECT MAX(id) FROM answers"))
         assertTrue(tempDir.resolve("test.db.before-v2").exists(), "The old database is backed up first")
     }

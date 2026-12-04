@@ -1,17 +1,16 @@
-package io.github.loeswerkman.language_trainer.vocabulary
+package io.github.loeswerkman.language_trainer.training
 
 enum class AnswerResult { CORRECT, ALMOST_CORRECT, INCORRECT }
 
 /**
- * Compares an answer with the accepted answers for [direction], ignoring case and surrounding whitespace.
+ * Compares an answer with the [acceptedAnswers], ignoring case and surrounding whitespace.
  * An answer within a Levenshtein distance of 1 of an accepted answer counts as almost correct.
  */
-fun evaluateAnswer(answer: String, word: Word, direction: TranslationDirection): AnswerResult {
+fun evaluateAnswer(answer: String, acceptedAnswers: List<String>): AnswerResult {
     val normalisedAnswer = normalise(answer)
     if (normalisedAnswer.isEmpty()) return AnswerResult.INCORRECT
 
-    val bestDistance = word.acceptedAnswers(direction)
-        .minOf { levenshteinDistance(normalisedAnswer, normalise(it)) }
+    val bestDistance = acceptedAnswers.minOf { levenshteinDistance(normalisedAnswer, normalise(it)) }
 
     return when (bestDistance) {
         0 -> AnswerResult.CORRECT

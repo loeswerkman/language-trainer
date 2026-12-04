@@ -6,6 +6,8 @@ import io.github.loeswerkman.language_trainer.database.connectDatabase
 import io.github.loeswerkman.language_trainer.training.AnswerSubmission
 import io.github.loeswerkman.language_trainer.training.RecordedAnswer
 import io.github.loeswerkman.language_trainer.training.StartSessionRequest
+import io.github.loeswerkman.language_trainer.training.TrainingSections
+import io.github.loeswerkman.language_trainer.vocabulary.VocabularySection
 import io.github.loeswerkman.language_trainer.vocabulary.VocabularySync
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
@@ -35,7 +37,8 @@ fun main() {
 fun Application.module(config: AppConfig = AppConfig.fromEnvironment()) {
     val database = connectDatabase(config.databaseFile)
     val repository = WordRepository(database)
-    val training = TrainingRepository(database, repository)
+    val vocabulary = VocabularySection(repository)
+    val training = TrainingRepository(database, TrainingSections(listOf(vocabulary)))
     VocabularySync(config.vocabularyDir, repository).syncAll()
 
     install(ContentNegotiation) {
@@ -54,7 +57,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnvironment()) {
         get("/api/vocabulary") {
             val language = call.request.queryParameters["language"]
                 ?: return@get call.respond(HttpStatusCode.BadRequest, "The language parameter is required")
-            call.respond(training.vocabulary(language))
+            call.respond(vocabulary.items(language, training.resultsByLanguage(language)))
         }
         post("/api/sessions") {
             val request = call.receive<StartSessionRequest>()
@@ -68,7 +71,7 @@ fun Application.module(config: AppConfig = AppConfig.fromEnvironment()) {
                 ?: return@post call.respond(HttpStatusCode.NotFound, "Session not found")
             val submission = call.receive<AnswerSubmission>()
             val result = training.recordAnswer(session, submission)
-                ?: return@post call.respond(HttpStatusCode.BadRequest, "Unknown word for this session: ${submission.wordId}")
+                ?: return@post call.respond(HttpStatusCode.BadRequest, "Unknown item for this session: ${submission.itemKey} (${submission.variant})")
             call.respond(HttpStatusCode.Created, RecordedAnswer(result))
         }
         get("/api/sessions/{id}/results") {

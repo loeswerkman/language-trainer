@@ -1,9 +1,9 @@
-package io.github.loeswerkman.language_trainer.vocabulary
+package io.github.loeswerkman.language_trainer.training
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class WordStatisticsTest {
+class ItemStatisticsTest {
 
     @Test
     fun scoreIsCorrectMinusIncorrect() {
@@ -17,11 +17,11 @@ class WordStatisticsTest {
             stats("Bird", correct = 2, incorrect = 0),
             stats("ant", correct = 0, incorrect = 0),
             stats("cat", correct = 4, incorrect = 2),
-        ).sortedWith(WordStatistics.byScore)
+        ).sortedWith(ItemStatistics.byScore)
 
-        assertEquals(listOf("Bird", "cat", "ant", "dog"), sorted.map { it.word })
+        assertEquals(listOf("Bird", "cat", "ant", "dog"), sorted.map { it.label })
     }
 
     private fun stats(word: String, correct: Int = 0, almostCorrect: Int = 0, incorrect: Int = 0) =
-        WordStatistics(word.length.toLong(), word, "", correct, almostCorrect, incorrect)
+        ItemStatistics(ItemKey("test:$word"), word, "", correct, almostCorrect, incorrect)
 }

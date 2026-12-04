@@ -31,12 +31,14 @@ import io.github.loeswerkman.language_trainer.navigation.pushPath
 import io.github.loeswerkman.language_trainer.theme.AppTheme
 import io.github.loeswerkman.language_trainer.trainer.TrainingScreen
 import io.github.loeswerkman.language_trainer.vocabulary.VocabularyScreen
+import io.github.loeswerkman.language_trainer.vocabulary.vocabularyTraining
 
 @Composable
 @Preview
 fun App() {
     AppTheme {
         val client = remember { VocabularyClient() }
+        val vocabularyTraining = remember(client) { vocabularyTraining(client) }
         var route by remember { mutableStateOf(Route.fromPath(currentPath())) }
         val navigate = { next: Route ->
             pushPath(next.path)
@@ -61,7 +63,7 @@ fun App() {
                             onTrainingSelected = { navigate(Route.Training(current.language)) },
                             onVocabularySelected = { navigate(Route.Vocabulary(current.language)) },
                         )
-                        is Route.Training -> TrainingScreen(client, current.language)
+                        is Route.Training -> TrainingScreen(client, vocabularyTraining, current.language)
                         is Route.Vocabulary -> VocabularyScreen(client, current.language)
                     }
                 }
